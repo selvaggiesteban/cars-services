@@ -1,8 +1,10 @@
-# Deploy alternativo a la integración Git de Cloudflare Pages.
-# NO activar si el proyecto ya despliega automáticamente con "Connect to Git".
-name: Deploy Pages (manual)
+# Deploy continuo con Wrangler (el proyecto Pages usa Direct Upload).
+# Si más adelante se conecta Pages a GitHub, quitar el trigger push para evitar duplicados.
+name: Deploy Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

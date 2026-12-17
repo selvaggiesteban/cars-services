@@ -93,15 +93,14 @@ Las variables públicas están en `wrangler.jsonc`. Los secrets se configuran en
 
 ## Deploy
 
-### Integración Git de Pages (recomendada)
+### GitHub Actions (configurado)
 
-1. Push a `main` en GitHub.
-2. Cloudflare Dashboard → Workers & Pages → Create → Pages → **Connect to Git**.
-3. Repositorio: `selvaggiesteban/cars-services`.
-4. Framework: **Astro**; build: `npm run build`; output: `dist`; rama: `main`.
-5. Configurar bindings y secrets en el proyecto.
+Cada push a `main` ejecuta CI y **Deploy Pages**: typecheck, tests, build y `wrangler pages deploy`. El proyecto usa Direct Upload, por lo que no depende de la integración Git del dashboard.
 
-Cada push genera un deploy automático. No activar simultáneamente el workflow alternativo de deploy para evitar publicaciones duplicadas.
+Secrets del repositorio ya requeridos:
+
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
 
 ### Deploy manual
 
@@ -109,7 +108,11 @@ Cada push genera un deploy automático. No activar simultáneamente el workflow 
 npm run deploy
 ```
 
-o GitHub Actions → **Deploy Pages (manual)**, con los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
+También se puede ejecutar GitHub Actions → **Deploy Pages** → `workflow_dispatch`.
+
+> Con Wrangler 4.175 se usa `--force` en `pages deploy` para publicar explícitamente en el proyecto Pages clásico (`cars-services.pages.dev`) y no delegar al nuevo servicio unificado de Workers. Revisar ese flag al actualizar Wrangler.
+
+Si en el futuro se recrea el proyecto con **Connect to Git**, quitar el trigger `push` de `deploy-pages.yml` para evitar deploys duplicados.
 
 ## API
 
