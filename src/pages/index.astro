@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import { brand } from '../config/brand';
+import { services } from '../data/services';
+import { kpis, methodSteps } from '../data/method';
+import { articles } from '../data/academy';
+
+const stats = [
+  { value: `${brand.features.checklistItems}`, label: 'ítems por inspección', icon: 'clipboard' },
+  { value: '24/7', label: 'emergencias de flota', icon: 'clock' },
+  { value: `${(brand.features.garantiaPostVentaKm / 1000).toLocaleString('es-AR')} mil km`, label: 'de garantía postventa', icon: 'shield' },
+  { value: `${brand.features.cuentaCorrienteDias} días`, label: 'de cuenta corriente', icon: 'file' },
+];
+
+const advantages = [
+  { icon: 'truck', title: 'Logística integrada', text: 'Grúa propia y retiro/entrega puerta a puerta para que el mantenimiento no detenga tu operación.' },
+  { icon: 'chart', title: 'Gestión con indicadores', text: 'KPIs, historial por unidad e informes periódicos para decidir con información confiable.' },
+  { icon: 'settings', title: 'Taller integral', text: 'Mecánica ligera y pesada, electricidad, escáner, cubiertas, chapa y pintura en un solo proveedor.' },
+];
+---
+
+<BaseLayout>
+  <section class="relative overflow-hidden bg-ink-950 text-white">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(37,78,235,.28),transparent_42%)]"></div>
+    <div class="absolute inset-0 opacity-[0.07]" style="background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px); background-size: 52px 52px;"></div>
+
+    <div class="container-site relative grid min-h-[650px] items-center gap-12 py-16 lg:grid-cols-[1.1fr_.9fr] lg:py-20">
+      <div>
+        <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+          <span class="h-2 w-2 rounded-full bg-accent-400"></span>
+          Ingeniería aplicada al mantenimiento de flotas
+        </div>
+        <h1 class="font-display max-w-3xl text-5xl font-bold uppercase leading-[0.98] sm:text-6xl lg:text-7xl">
+          Menos paradas.<br /><span class="text-accent-400">Más flota disponible.</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+          Diseñamos, gestionamos y ejecutamos planes preventivos, correctivos y predictivos para que cada unidad rinda al máximo.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="/cotizacion" class="btn-primary">
+            Cotizar mantenimiento <Icon name="arrow-right" class="h-4 w-4" />
+          </a>
+          <a href="/mantenimiento" class="btn-outline">Conocer la metodología</a>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
+          <span class="flex items-center gap-2"><Icon name="check" class="h-4 w-4 text-accent-400" /> TPM</span>
+          <span class="flex items-center gap-2"><Icon name="check" class="h-4 w-4 text-accent-400" /> Lean Service</span>
+          <span class="flex items-center gap-2"><Icon name="check" class="h-4 w-4 text-accent-400" /> Informes periódicos</span>
+        </div>
+      </div>
+
+      <div class="relative hidden lg:block">
+        <div class="absolute -inset-8 rounded-full bg-brand-600/10 blur-3xl"></div>
+        <div class="relative rounded-2xl border border-white/15 bg-white/[0.06] p-7 shadow-2xl backdrop-blur-sm">
+          <div class="flex items-center justify-between border-b border-white/10 pb-5">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-400">Estado de flota</p>
+              <p class="mt-1 text-sm font-semibold">Panel de mantenimiento</p>
+            </div>
+            <span class="flex items-center gap-2 rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span> En operación
+            </span>
+          </div>
+          <div class="py-7">
+            <div class="flex items-end justify-between">
+              <div>
+                <p class="text-sm text-slate-400">Disponibilidad objetivo</p>
+                <p class="font-display mt-1 text-6xl font-bold">95<span class="text-3xl text-accent-400">%</span></p>
+              </div>
+              <Icon name="gauge" class="h-16 w-16 text-brand-400" strokeWidth={1.2} />
+            </div>
+            <div class="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
+              <div class="h-full w-[95%] rounded-full bg-gradient-to-r from-brand-500 to-accent-400"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-lg bg-white/5 p-4">
+              <p class="text-xs text-slate-400">Preventivo</p>
+              <p class="mt-1 font-semibold">Planificado y trazable</p>
+            </div>
+            <div class="rounded-lg bg-white/5 p-4">
+              <p class="text-xs text-slate-400">Predictivo</p>
+              <p class="mt-1 font-semibold">Datos que anticipan</p>
+            </div>
+          </div>
+          <p class="mt-5 text-center text-[11px] text-slate-500">Visualización ilustrativa de la metodología de gestión</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="relative z-10 -mt-1 border-b border-slate-200 bg-white py-8">
+    <div class="container-site grid grid-cols-2 gap-6 lg:grid-cols-4">
+      {stats.map((stat) => (
+        <div class="flex items-center gap-4">
+          <div class="hidden h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 sm:flex">
+            <Icon name={stat.icon} class="h-6 w-6" />
+          </div>
+          <div>
+            <p class="font-display text-2xl font-bold uppercase text-ink-950 sm:text-3xl">{stat.value}</p>
+            <p class="text-xs text-slate-500 sm:text-sm">{stat.label}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24">
+    <div class="container-site">
+      <div class="max-w-2xl">
+        <p class="section-kicker">Servicios integrales</p>
+        <h2 class="section-title">Un solo equipo para toda la vida útil de tu flota</h2>
+        <p class="mt-4 text-slate-600">Desde la ingeniería del plan hasta la reparación en taller y los informes de gestión.</p>
+      </div>
+      <div class="mt-12 grid gap-6 lg:grid-cols-3">
+        {services.map((service, index) => (
+          <article class="group rounded-xl border border-slate-200 bg-white p-7 transition-all hover:-translate-y-1 hover:border-brand-200 hover:shadow-card">
+            <div class="flex items-center justify-between">
+              <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-ink-950 text-accent-400">
+                <Icon name={index === 0 ? 'chart' : index === 1 ? 'wrench' : 'settings'} class="h-6 w-6" />
+              </div>
+              <span class="font-display text-4xl font-bold text-slate-100">0{index + 1}</span>
+            </div>
+            <h3 class="font-display mt-6 text-2xl font-bold uppercase text-ink-950">{service.title}</h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">{service.summary}</p>
+            <ul class="mt-5 space-y-2.5">
+              {service.items.slice(0, 4).map((item) => (
+                <li class="flex gap-2.5 text-sm text-slate-700">
+                  <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />{item}
+                </li>
+              ))}
+            </ul>
+            <a href={`/servicios#${service.slug}`} class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-800">
+              Ver todos los servicios <Icon name="arrow-right" class="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-slate-50 py-20 sm:py-24">
+    <div class="container-site grid items-start gap-12 lg:grid-cols-[.85fr_1.15fr]">
+      <div class="lg:sticky lg:top-32">
+        <p class="section-kicker">Nuestro método</p>
+        <h2 class="section-title">Mantenimiento que se planifica, se mide y mejora</h2>
+        <p class="mt-5 leading-relaxed text-slate-600">
+          Aplicamos Mantenimiento Productivo Total (TPM) y principios de Lean Service para reducir paradas no planificadas, optimizar recursos y aumentar la disponibilidad.
+        </p>
+        <a href="/mantenimiento" class="btn-dark mt-7">Explorar la metodología <Icon name="arrow-right" class="h-4 w-4" /></a>
+      </div>
+      <ol class="space-y-4">
+        {methodSteps.map((step) => (
+          <li class="flex gap-5 rounded-xl border border-slate-200 bg-white p-6">
+            <span class="font-display text-4xl font-bold text-brand-200">{step.step}</span>
+            <div>
+              <h3 class="font-semibold text-ink-950">{step.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{step.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24">
+    <div class="container-site">
+      <div class="grid gap-6 md:grid-cols-3">
+        {advantages.map((advantage) => (
+          <div class="border-l-2 border-accent-500 pl-5">
+            <Icon name={advantage.icon} class="h-7 w-7 text-brand-600" />
+            <h3 class="mt-4 font-semibold text-ink-950">{advantage.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{advantage.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="overflow-hidden bg-ink-950 py-20 text-white sm:py-24">
+    <div class="container-site">
+      <div class="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div>
+          <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">Indicadores de gestión</p>
+          <h2 class="font-display text-3xl font-bold uppercase sm:text-4xl">Lo que no se mide, no se puede mejorar</h2>
+        </div>
+        <a href="/academy/mtbf-mttr-disponibilidad" class="text-sm font-semibold text-brand-300 hover:text-white">Leer la guía de KPIs →</a>
+      </div>
+      <div class="mt-10 grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+        {kpis.map((kpi) => (
+          <div class="bg-ink-950 p-6 transition-colors hover:bg-ink-900">
+            <p class="font-display text-2xl font-bold uppercase text-accent-400">{kpi.value}</p>
+            <p class="mt-1 text-sm font-semibold text-white">{kpi.label}</p>
+            <p class="mt-3 text-sm leading-relaxed text-slate-400">{kpi.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {brand.features.academy && (
+    <section class="py-20 sm:py-24">
+      <div class="container-site">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="section-kicker">{brand.name} Academy</p>
+            <h2 class="section-title">Conocimiento para gestionar mejor</h2>
+          </div>
+          <a href="/academy" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600">Ver todos los contenidos <Icon name="arrow-right" class="h-4 w-4" /></a>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          {articles.slice(0, 3).map((article) => (
+            <a href={`/academy/${article.slug}`} class="group rounded-xl border border-slate-200 p-6 transition-all hover:border-brand-200 hover:shadow-card">
+              <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">{article.category} · {article.readMinutes} min</p>
+              <h3 class="mt-4 text-lg font-semibold leading-snug text-ink-950 group-hover:text-brand-700">{article.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600">{article.excerpt}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBanner />
+</BaseLayout>

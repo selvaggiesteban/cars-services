@@ -1,0 +1,130 @@
+---
+import Icon from './Icon.astro';
+import { TIPOS_SERVICIO } from '../lib/validate';
+
+interface Props {
+  turnstileSiteKey?: string;
+  turnstileEnabled?: boolean;
+}
+
+const { turnstileSiteKey = '', turnstileEnabled = false } = Astro.props;
+const minDate = new Date().toISOString().slice(0, 10);
+const serviceLabels: Record<string, string> = {
+  'service-preventivo': 'Service preventivo',
+  diagnostico: 'Diagnóstico / escáner',
+  'mecanica-general': 'Mecánica general',
+  electricidad: 'Electricidad',
+  frenos: 'Frenos',
+  suspension: 'Suspensión y tren delantero',
+  cubiertas: 'Cubiertas',
+  'aire-acondicionado': 'Aire acondicionado',
+  'chapa-pintura': 'Chapa y pintura',
+  emergencia: 'Emergencia',
+  otro: 'Otro servicio',
+};
+---
+
+<form id="turno-form" class="space-y-5" novalidate>
+  <div class="absolute -left-[9999px]" aria-hidden="true">
+    <label for="website-turno">No completar</label>
+    <input id="website-turno" type="text" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <label class="field-label" for="turno-contacto">Nombre y apellido *</label>
+      <input class="field-input" id="turno-contacto" name="contacto" type="text" required maxlength="120" autocomplete="name" />
+    </div>
+    <div>
+      <label class="field-label" for="turno-empresa">Empresa</label>
+      <input class="field-input" id="turno-empresa" name="empresa" type="text" maxlength="120" autocomplete="organization" />
+    </div>
+    <div>
+      <label class="field-label" for="turno-telefono">Teléfono *</label>
+      <input class="field-input" id="turno-telefono" name="telefono" type="tel" required maxlength="40" autocomplete="tel" placeholder="(011) 0000-0000" />
+    </div>
+    <div>
+      <label class="field-label" for="turno-email">Email</label>
+      <input class="field-input" id="turno-email" name="email" type="email" maxlength="120" autocomplete="email" />
+    </div>
+  </div>
+
+  <div class="rounded-lg border border-slate-200 bg-slate-50 p-5">
+    <h2 class="mb-4 flex items-center gap-2 text-sm font-semibold text-ink-950"><Icon name="truck" class="h-5 w-5 text-brand-600" /> Datos del servicio</h2>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label class="field-label" for="unidad">Unidad / patente</label>
+        <input class="field-input uppercase" id="unidad" name="unidad" type="text" maxlength="40" placeholder="Ej. AB123CD" />
+      </div>
+      <div>
+        <label class="field-label" for="tipoServicio">Tipo de servicio *</label>
+        <select class="field-input" id="tipoServicio" name="tipoServicio" required>
+          <option value="">Seleccionar…</option>
+          {TIPOS_SERVICIO.map((tipo) => <option value={tipo}>{serviceLabels[tipo]}</option>)}
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="fechaPreferida">Fecha preferida *</label>
+        <input class="field-input" id="fechaPreferida" name="fechaPreferida" type="date" min={minDate} required />
+      </div>
+      <div>
+        <label class="field-label" for="franja">Franja horaria *</label>
+        <select class="field-input" id="franja" name="franja" required>
+          <option value="indistinto">Indistinto</option>
+          <option value="manana">Mañana</option>
+          <option value="tarde">Tarde</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <label class="field-label" for="turno-mensaje">Síntomas o comentarios</label>
+    <textarea class="field-input min-h-24 resize-y" id="turno-mensaje" name="mensaje" rows="3" maxlength="2000" placeholder="Describí brevemente qué necesita la unidad…"></textarea>
+  </div>
+
+  {turnstileEnabled && turnstileSiteKey && (
+    <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light" data-action="turnstile-spin-v1"></div>
+  )}
+
+  <div id="turno-status" class="hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-xs leading-relaxed text-slate-500">La fecha es preferencial. El turno queda confirmado cuando te contactemos.</p>
+    <button type="submit" class="btn-primary shrink-0" data-submit>Solicitar turno <Icon name="arrow-right" class="h-4 w-4" /></button>
+  </div>
+</form>
+
+{turnstileEnabled && turnstileSiteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  const form = document.getElementById('turno-form') as HTMLFormElement | null;
+  const status = document.getElementById('turno-status');
+  const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity() || !status) return;
+    submit?.setAttribute('disabled', '');
+    status.className = 'rounded-lg bg-slate-100 p-4 text-sm text-slate-700';
+    status.textContent = 'Enviando…';
+
+    try {
+      const response = await fetch('/api/turnos', { method: 'POST', body: new FormData(form) });
+      const result = await response.json() as any;
+      if (!response.ok || !result.ok) {
+        const message = result.error?.message || 'No pudimos enviar la solicitud. Reintentá.';
+        const details = Array.isArray(result.error?.details) ? ` ${result.error.details.join(' ')}` : '';
+        throw new Error(message + details);
+      }
+      form.reset();
+      status.className = 'rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800';
+      status.textContent = `Solicitud #${result.data.id} recibida. Te contactaremos para confirmar fecha y horario.`;
+    } catch (error) {
+      status.className = 'rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800';
+      status.textContent = error instanceof Error ? error.message : 'Ocurrió un error. Reintentá.';
+    } finally {
+      submit?.removeAttribute('disabled');
+    }
+  });
+</script>

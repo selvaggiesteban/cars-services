@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { services } from '../data/services';
+
+const icons = ['chart', 'wrench', 'settings'];
+---
+
+<BaseLayout title="Servicios" description="Ingeniería de mantenimiento, mecánica integral y servicios adicionales para empresas, industrias y comercios con flotas vehiculares.">
+  <PageHero
+    kicker="Servicios"
+    title="Ingeniería, taller y gestión en una sola propuesta"
+    text="Nos ocupamos del ciclo completo: diagnosticamos, planificamos, ejecutamos y medimos. Vos seguís enfocado en tu operación."
+  />
+
+  <section class="py-20 sm:py-24">
+    <div class="container-site space-y-20">
+      {services.map((service, index) => (
+        <article id={service.slug} class="scroll-mt-32 grid gap-10 lg:grid-cols-[.75fr_1.25fr]">
+          <div>
+            <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-ink-950 text-accent-400">
+              <Icon name={icons[index]} class="h-7 w-7" />
+            </div>
+            <p class="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Área 0{index + 1}</p>
+            <h2 class="section-title mt-3">{service.title}</h2>
+            <p class="mt-4 leading-relaxed text-slate-600">{service.summary}</p>
+            {index === 1 && (
+              <a href="/mantenimiento#checklist" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-600">
+                Ver checklist de inspección <Icon name="arrow-right" class="h-4 w-4" />
+              </a>
+            )}
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {service.items.map((item) => (
+              <div class="flex gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+                <Icon name="check-circle" class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                <p class="text-sm leading-relaxed text-slate-700">{item}</p>
+              </div>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-y border-slate-200 bg-slate-50 py-14">
+    <div class="container-site grid gap-8 md:grid-cols-3">
+      <div class="flex gap-4">
+        <Icon name="building" class="h-7 w-7 shrink-0 text-brand-600" />
+        <div><h3 class="font-semibold text-ink-950">Empresas</h3><p class="mt-1 text-sm text-slate-600">Flotas comerciales, distribución y vehículos corporativos.</p></div>
+      </div>
+      <div class="flex gap-4">
+        <Icon name="settings" class="h-7 w-7 shrink-0 text-brand-600" />
+        <div><h3 class="font-semibold text-ink-950">Industrias</h3><p class="mt-1 text-sm text-slate-600">Operaciones intensivas y unidades de mecánica pesada.</p></div>
+      </div>
+      <div class="flex gap-4">
+        <Icon name="truck" class="h-7 w-7 shrink-0 text-brand-600" />
+        <div><h3 class="font-semibold text-ink-950">Comercios</h3><p class="mt-1 text-sm text-slate-600">Vehículos de reparto que necesitan máxima disponibilidad.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner title="Contanos qué necesita tu flota" text="Evaluamos su composición, uso e historial para proponerte la cobertura adecuada." />
+</BaseLayout>

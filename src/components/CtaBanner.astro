@@ -1,0 +1,32 @@
+---
+import { brand } from '../config/brand';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+
+const {
+  title = 'Tu flota puede estar más tiempo en la calle',
+  text = 'Contanos cómo está compuesta y diseñamos un plan de mantenimiento acorde a su operación.',
+} = Astro.props;
+---
+
+<section class="bg-brand-950 py-14 text-white sm:py-16">
+  <div class="container-site flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+    <div class="max-w-2xl">
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">Hablemos de tu operación</p>
+      <h2 class="font-display text-3xl font-bold uppercase leading-tight sm:text-4xl">{title}</h2>
+      <p class="mt-4 text-slate-300">{text}</p>
+    </div>
+    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+      <a href="/cotizacion" class="btn-primary whitespace-nowrap">
+        Solicitar cotización <Icon name="arrow-right" class="h-4 w-4" />
+      </a>
+      <a href={`tel:${brand.contact.phoneHref}`} class="btn-outline whitespace-nowrap">
+        <Icon name="phone" class="h-4 w-4" /> {brand.contact.phone}
+      </a>
+    </div>
+  </div>
+</section>

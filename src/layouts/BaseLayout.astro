@@ -1,0 +1,95 @@
+---
+import '../styles/global.css';
+import { brand } from '../config/brand';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  image?: string;
+}
+
+const {
+  title,
+  description = brand.description,
+  noindex = false,
+  image = brand.seo.ogImage,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${brand.name}` : `${brand.name} — ${brand.tagline}`;
+const canonical = new URL(Astro.url.pathname, brand.seo.site).toString();
+const ogImage = new URL(image, brand.seo.site).toString();
+
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRepair',
+  name: brand.name,
+  description: brand.description,
+  url: brand.seo.site,
+  telephone: brand.contact.phone,
+  email: brand.contact.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Uruguay 459',
+    addressLocality: 'Pilar',
+    addressRegion: 'Buenos Aires',
+    addressCountry: 'AR',
+  },
+  areaServed: 'Pilar y zonas de cobertura a coordinar',
+  priceRange: '$$',
+};
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={brand.theme.favicon} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={brand.seo.locale} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
+  </head>
+  <body>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2">Saltar al contenido</a>
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+
+    {brand.features.whatsapp && brand.contact.whatsapp && (
+      <a
+        href={`https://wa.me/${brand.contact.whatsapp.replace(/\D/g, '')}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-green-600 text-white shadow-lg hover:bg-green-500"
+        aria-label="Contactar por WhatsApp"
+      >
+        <Icon name="phone" class="h-6 w-6" />
+      </a>
+    )}
+  </body>
+</html>

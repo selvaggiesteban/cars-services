@@ -1,0 +1,95 @@
+---
+import { brand } from '../config/brand';
+import Icon from './Icon.astro';
+
+const currentPath = Astro.url.pathname;
+const links = [
+  { href: '/servicios', label: 'Servicios' },
+  { href: '/mantenimiento', label: 'Mantenimiento' },
+  { href: '/ventajas', label: 'Ventajas' },
+  ...(brand.features.academy ? [{ href: '/academy', label: 'Academy' }] : []),
+  { href: '/contacto', label: 'Contacto' },
+];
+
+const isActive = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+---
+
+<header class="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+  <div class="bg-ink-950 text-white">
+    <div class="container-site flex min-h-9 items-center justify-between gap-4 py-1.5 text-xs">
+      <p class="flex items-center gap-2">
+        <Icon name="clock" class="h-3.5 w-3.5 text-accent-400" />
+        <span>Emergencias 24/7 para flotas</span>
+      </p>
+      <a class="hidden items-center gap-2 font-medium hover:text-accent-400 sm:flex" href={`tel:${brand.contact.phoneHref}`}>
+        <Icon name="phone" class="h-3.5 w-3.5" />
+        {brand.contact.phone}
+      </a>
+    </div>
+  </div>
+
+  <div class="container-site flex h-[74px] items-center justify-between gap-6">
+    <a href="/" class="flex shrink-0 items-center gap-3" aria-label={`${brand.name} — inicio`}>
+      <img src={brand.theme.logo} alt="" class="h-10 w-10" width="40" height="40" />
+      <span class="leading-none">
+        <span class="font-display block text-2xl font-bold uppercase tracking-wide text-ink-950">{brand.name}</span>
+        <span class="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Gestión de flotas</span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-6 lg:flex" aria-label="Navegación principal">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class:list={[
+            'text-sm font-medium transition-colors hover:text-brand-600',
+            isActive(link.href) ? 'text-brand-600' : 'text-slate-700',
+          ]}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="hidden items-center gap-3 lg:flex">
+      <a href="/turnos" class="btn-dark px-4 py-2.5">Solicitar turno</a>
+      <a href="/cotizacion" class="btn-primary px-4 py-2.5">Cotizar flota</a>
+    </div>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="rounded-md p-2 text-ink-950 hover:bg-slate-100 lg:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Abrir menú"
+    >
+      <Icon name="menu" class="h-6 w-6" />
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white lg:hidden">
+    <nav class="container-site flex flex-col py-4" aria-label="Navegación móvil">
+      {links.map((link) => (
+        <a href={link.href} class="border-b border-slate-100 py-3 text-sm font-medium text-slate-800 last:border-0">
+          {link.label}
+        </a>
+      ))}
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <a href="/turnos" class="btn-dark px-3">Solicitar turno</a>
+        <a href="/cotizacion" class="btn-primary px-3">Cotizar flota</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  toggle?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('hidden') === false;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  });
+</script>

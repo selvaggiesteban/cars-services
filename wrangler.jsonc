@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cars-services",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "pages_build_output_dir": "dist/",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "BRAND_NAME": "HRG Ingeniería",
+    "BRAND_PHONE": "(011) 4054-3922",
+    "BRAND_EMAIL": "ventas@hrg.com.ar",
+    "BRAND_ADDRESS": "Uruguay 459, Pilar Centro",
+    "SITE_URL": "https://cars-services.pages.dev",
+    "TURNSTILE_ENABLED": "true",
+    "ADMIN_USER": "admin"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cars-services-db",
+      "database_id": "89996f54-b54c-4084-9a16-45f0a48145f3"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "RATE_LIMIT",
+      "id": "86ea6472e4e94c47a6f4f28175716a61"
+    }
+  ]
+}

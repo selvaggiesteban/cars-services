@@ -1,0 +1,45 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminRecordTable from '../../components/AdminRecordTable.astro';
+import Icon from '../../components/Icon.astro';
+import type { LeadRow } from '../../lib/db';
+
+const env = Astro.locals.runtime.env;
+const estado = Astro.url.searchParams.get('estado') ?? '';
+const allowed = ['nuevo', 'contactado', 'cerrado'];
+const filter = allowed.includes(estado) ? estado : '';
+const page = Math.max(1, Number(Astro.url.searchParams.get('page')) || 1);
+const limit = 25;
+const where = filter ? 'WHERE estado = ?' : '';
+const bindings = filter ? [filter, limit, (page - 1) * limit] : [limit, (page - 1) * limit];
+const { results } = await env.DB.prepare(`SELECT * FROM leads ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(...bindings).all<LeadRow>();
+const count = await env.DB.prepare(`SELECT COUNT(*) AS total FROM leads ${where}`).bind(...(filter ? [filter] : [])).first<{ total: number }>();
+const total = Number(count?.total ?? 0);
+const pages = Math.max(1, Math.ceil(total / limit));
+---
+
+<AdminLayout title="Consultas" active="leads">
+  <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div><p class="text-sm text-slate-500">Gestión comercial</p><h1 class="mt-1 text-2xl font-bold text-ink-950">Consultas y cotizaciones</h1><p class="mt-1 text-sm text-slate-500">{total} registro{total === 1 ? '' : 's'}</p></div>
+    <a href="/api/leads?format=csv" class="btn-dark px-4 py-2.5"><Icon name="download" class="h-4 w-4" /> Exportar CSV</a>
+  </div>
+
+  <nav class="mt-6 flex flex-wrap gap-2" aria-label="Filtrar consultas">
+    {[{ value: '', label: 'Todas' }, { value: 'nuevo', label: 'Nuevas' }, { value: 'contactado', label: 'Contactadas' }, { value: 'cerrado', label: 'Cerradas' }].map((item) => (
+      <a href={item.value ? `/admin/leads?estado=${item.value}` : '/admin/leads'} class:list={[
+        'rounded-full px-4 py-2 text-sm font-medium',
+        filter === item.value ? 'bg-ink-950 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300',
+      ]}>{item.label}</a>
+    ))}
+  </nav>
+
+  <div class="mt-6"><AdminRecordTable resource="leads" rows={results} /></div>
+
+  {pages > 1 && (
+    <nav class="mt-7 flex items-center justify-between" aria-label="Paginación">
+      {page > 1 ? <a class="btn-dark px-4 py-2" href={`/admin/leads?estado=${filter}&page=${page - 1}`}>← Anterior</a> : <span></span>}
+      <span class="text-sm text-slate-500">Página {page} de {pages}</span>
+      {page < pages ? <a class="btn-dark px-4 py-2" href={`/admin/leads?estado=${filter}&page=${page + 1}`}>Siguiente →</a> : <span></span>}
+    </nav>
+  )}
+</AdminLayout>

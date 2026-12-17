@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import TurnoForm from '../components/TurnoForm.astro';
+import Icon from '../components/Icon.astro';
+import { brand } from '../config/brand';
+
+const env = Astro.locals.runtime.env;
+const turnstileEnabled = env.TURNSTILE_ENABLED === 'true';
+const turnstileSiteKey = env.TURNSTILE_SITE_KEY ?? '';
+---
+
+<BaseLayout title="Solicitar turno" description="Solicitá un turno online para service preventivo, diagnóstico o reparación de vehículos de tu empresa. Coordinación por teléfono o email.">
+  <PageHero
+    kicker="Turnos online"
+    title="Coordinemos el ingreso de tu unidad"
+    text="Dejanos los datos del vehículo y el servicio que necesita. Te contactamos para confirmar disponibilidad, fecha y horario."
+  />
+
+  <section class="bg-slate-50 py-16 sm:py-20">
+    <div class="container-site grid items-start gap-10 lg:grid-cols-[1fr_340px]">
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <TurnoForm turnstileEnabled={turnstileEnabled} turnstileSiteKey={turnstileSiteKey} />
+      </div>
+      <aside class="space-y-5">
+        <div class="rounded-xl bg-ink-950 p-6 text-white">
+          <Icon name="clock" class="h-7 w-7 text-accent-400" />
+          <h2 class="mt-4 font-semibold">¿Es una emergencia?</h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Para urgencias de flota, llamanos directamente. Atendemos emergencias 24/7.</p>
+          <a href={`tel:${brand.contact.phoneHref}`} class="btn-primary mt-5 w-full">{brand.contact.phone}</a>
+        </div>
+        <div class="card">
+          <h2 class="flex items-center gap-2 font-semibold text-ink-950"><Icon name="check-circle" class="h-5 w-5 text-brand-600" /> Cómo sigue</h2>
+          <ol class="mt-4 space-y-4 text-sm text-slate-600">
+            <li class="flex gap-3"><span class="font-semibold text-brand-600">1.</span>Recibimos tu solicitud.</li>
+            <li class="flex gap-3"><span class="font-semibold text-brand-600">2.</span>Revisamos disponibilidad y alcance.</li>
+            <li class="flex gap-3"><span class="font-semibold text-brand-600">3.</span>Confirmamos fecha, horario y modalidad de ingreso.</li>
+          </ol>
+        </div>
+        <p class="px-2 text-xs leading-relaxed text-slate-500">Este formulario no reserva automáticamente: la solicitud queda sujeta a confirmación del taller.</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaBanner from '../../components/CtaBanner.astro';
+import Icon from '../../components/Icon.astro';
+import { getArticle, articles } from '../../data/academy';
+
+const article = getArticle(Astro.params.slug ?? '');
+if (!article) return Astro.redirect('/404');
+
+const formatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const related = articles.filter((item) => item.slug !== article.slug).slice(0, 2);
+---
+
+<BaseLayout title={article.title} description={article.excerpt}>
+  <article>
+    <header class="bg-ink-950 py-14 text-white sm:py-20">
+      <div class="container-site max-w-4xl">
+        <a href="/academy" class="inline-flex items-center gap-2 text-sm text-brand-300 hover:text-white">← Volver a Academy</a>
+        <div class="mt-8 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+          <span class="rounded-full bg-brand-600 px-3 py-1 font-semibold uppercase tracking-wider text-white">{article.category}</span>
+          <span>{article.readMinutes} min de lectura</span>
+          <time datetime={article.publishedAt}>{formatter.format(new Date(`${article.publishedAt}T00:00:00Z`))}</time>
+        </div>
+        <h1 class="font-display mt-5 text-4xl font-bold uppercase leading-tight sm:text-5xl">{article.title}</h1>
+        <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-300">{article.excerpt}</p>
+      </div>
+    </header>
+
+    <div class="container-site grid max-w-6xl gap-12 py-16 lg:grid-cols-[1fr_260px]">
+      <div class="max-w-3xl">
+        {article.sections.map((section) => (
+          <section class="mb-10 last:mb-0">
+            <h2 class="font-display text-2xl font-bold uppercase text-ink-950">{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p class="mt-4 leading-7 text-slate-700">{paragraph}</p>
+            ))}
+            {section.bullets && (
+              <ul class="mt-5 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-5">
+                {section.bullets.map((bullet) => (
+                  <li class="flex gap-3 text-sm text-slate-700"><Icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />{bullet}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <aside class="lg:sticky lg:top-32 lg:self-start">
+        <div class="rounded-xl bg-brand-950 p-6 text-white">
+          <Icon name="chart" class="h-7 w-7 text-accent-400" />
+          <h2 class="mt-4 font-semibold">¿Lo aplicamos a tu flota?</h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate-300">Convertimos estos conceptos en un plan concreto de mantenimiento.</p>
+          <a href="/cotizacion" class="btn-primary mt-5 w-full px-3">Solicitar propuesta</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <section class="border-t border-slate-200 bg-slate-50 py-14">
+    <div class="container-site">
+      <h2 class="font-display text-2xl font-bold uppercase text-ink-950">Seguir leyendo</h2>
+      <div class="mt-6 grid gap-5 md:grid-cols-2">
+        {related.map((item) => (
+          <a href={`/academy/${item.slug}`} class="rounded-lg border border-slate-200 bg-white p-5 hover:border-brand-300">
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">{item.category}</p>
+            <h3 class="mt-2 font-semibold text-ink-950">{item.title}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBanner />
+</BaseLayout>

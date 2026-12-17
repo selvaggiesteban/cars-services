@@ -1,0 +1,38 @@
+{
+  "name": "cars-services",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma de gestión y mantenimiento de flotas vehiculares sobre Cloudflare (demo white-label HRG Ingeniería)",
+  "license": "MIT",
+  "author": "Esteban Selvaggi",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate:local": "node scripts/migrate.mjs --local",
+    "db:migrate:remote": "node scripts/migrate.mjs --remote",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=cars-services --branch=main --commit-dirty=false --force"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.5.0",
+    "astro": "^5.13.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@cloudflare/workers-types": "^4.20260116.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.10.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "wrangler": "^4.14.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

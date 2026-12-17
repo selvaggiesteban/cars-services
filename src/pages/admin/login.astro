@@ -1,0 +1,87 @@
+---
+import '../../styles/global.css';
+import { brand } from '../../config/brand';
+import { adminConfigured } from '../../lib/auth';
+
+const env = Astro.locals.runtime.env;
+const configured = adminConfigured(env);
+const turnstileEnabled = env.TURNSTILE_ENABLED === 'true';
+const turnstileSiteKey = env.TURNSTILE_SITE_KEY ?? '';
+const nextPath = Astro.url.searchParams.get('next')?.startsWith('/admin') ? Astro.url.searchParams.get('next') : '/admin';
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso administrativo | {brand.name}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href={brand.theme.favicon} />
+  </head>
+  <body class="min-h-screen bg-ink-950">
+    <main class="flex min-h-screen items-center justify-center px-5 py-12">
+      <div class="w-full max-w-md">
+        <div class="mb-8 text-center">
+          <img src={brand.theme.logo} alt="" class="mx-auto h-14 w-14" />
+          <p class="font-display mt-4 text-3xl font-bold uppercase text-white">{brand.name}</p>
+          <p class="mt-1 text-xs uppercase tracking-[0.2em] text-slate-500">Panel administrativo</p>
+        </div>
+
+        <div class="rounded-xl border border-white/10 bg-white p-7 shadow-2xl sm:p-8">
+          <h1 class="text-xl font-semibold text-ink-950">Ingresar</h1>
+          <p class="mt-1 text-sm text-slate-500">Acceso restringido al equipo de gestión.</p>
+
+          {!configured && (
+            <div class="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              Falta configurar el secreto <code>ADMIN_PASSWORD</code> en Cloudflare Pages.
+            </div>
+          )}
+
+          <form id="login-form" class="mt-6 space-y-5" data-next={nextPath}>
+            <div>
+              <label for="usuario" class="field-label">Usuario</label>
+              <input id="usuario" name="usuario" class="field-input" type="text" autocomplete="username" required value={brand.adminUser} />
+            </div>
+            <div>
+              <label for="password" class="field-label">Contraseña</label>
+              <input id="password" name="password" class="field-input" type="password" autocomplete="current-password" required />
+            </div>
+            {turnstileEnabled && turnstileSiteKey && <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light" data-action="turnstile-spin-v1"></div>}
+            <div id="login-status" class="hidden rounded-lg p-3 text-sm" role="alert"></div>
+            <button type="submit" class="btn-dark w-full" data-submit disabled={!configured}>Iniciar sesión</button>
+          </form>
+        </div>
+        <a href="/" class="mt-6 block text-center text-sm text-slate-500 hover:text-white">← Volver al sitio</a>
+      </div>
+    </main>
+    {turnstileEnabled && turnstileSiteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+    <script>
+      const form = document.getElementById('login-form') as HTMLFormElement | null;
+      const status = document.getElementById('login-status');
+      const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!status) return;
+        submit?.setAttribute('disabled', '');
+        status.className = 'rounded-lg bg-slate-100 p-3 text-sm text-slate-700';
+        status.textContent = 'Verificando…';
+        const data = new FormData(form);
+        try {
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.fromEntries(data.entries())),
+          });
+          const result = await response.json() as any;
+          if (!response.ok || !result.ok) throw new Error(result.error?.message || 'No se pudo iniciar sesión.');
+          window.location.href = form.dataset.next || '/admin';
+        } catch (error) {
+          status.className = 'rounded-lg bg-red-50 p-3 text-sm text-red-800';
+          status.textContent = error instanceof Error ? error.message : 'Error al ingresar.';
+          submit?.removeAttribute('disabled');
+        }
+      });
+    </script>
+  </body>
+</html>

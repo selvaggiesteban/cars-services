@@ -1,0 +1,56 @@
+---
+import { brand } from '../config/brand';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-ink-950 text-slate-300">
+  <div class="container-site grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <div class="lg:col-span-2">
+      <a href="/" class="flex items-center gap-3">
+        <img src={brand.theme.logo} alt="" class="h-10 w-10" width="40" height="40" />
+        <span class="font-display text-2xl font-bold uppercase text-white">{brand.name}</span>
+      </a>
+      <p class="mt-5 max-w-md text-sm leading-relaxed text-slate-400">{brand.description}</p>
+      <p class="mt-5 text-sm text-slate-400">Mantenimiento Productivo Total (TPM) · Lean Service</p>
+    </div>
+
+    <div>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Navegación</h2>
+      <ul class="mt-5 space-y-3 text-sm">
+        <li><a class="hover:text-accent-400" href="/servicios">Servicios</a></li>
+        <li><a class="hover:text-accent-400" href="/mantenimiento">Planes de mantenimiento</a></li>
+        <li><a class="hover:text-accent-400" href="/ventajas">Ventajas</a></li>
+        {brand.features.academy && <li><a class="hover:text-accent-400" href="/academy">{brand.name} Academy</a></li>}
+        <li><a class="hover:text-accent-400" href="/turnos">Solicitud de turnos</a></li>
+        <li><a class="hover:text-accent-400" href="/cotizacion">Cotización de flotas</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Contacto</h2>
+      <ul class="mt-5 space-y-4 text-sm">
+        <li class="flex gap-3">
+          <Icon name="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-accent-400" />
+          <a href={brand.contact.mapsUrl} target="_blank" rel="noopener noreferrer" class="hover:text-white">{brand.contact.address}</a>
+        </li>
+        <li class="flex gap-3">
+          <Icon name="phone" class="h-4 w-4 shrink-0 text-accent-400" />
+          <a href={`tel:${brand.contact.phoneHref}`} class="hover:text-white">{brand.contact.phone}</a>
+        </li>
+        <li class="flex gap-3">
+          <Icon name="mail" class="h-4 w-4 shrink-0 text-accent-400" />
+          <a href={`mailto:${brand.contact.email}`} class="break-all hover:text-white">{brand.contact.email}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="container-site flex flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {brand.legalName}. Todos los derechos reservados.</p>
+      <p>Pilar, Buenos Aires · Argentina</p>
+    </div>
+  </div>
+</footer>

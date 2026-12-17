@@ -1,0 +1,21 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  text: string;
+}
+
+const { kicker, title, text } = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-ink-950 py-16 text-white sm:py-20">
+  <div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px); background-size: 44px 44px;"></div>
+  <div class="absolute -right-20 -top-32 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl"></div>
+  <div class="container-site relative">
+    <p class="mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">
+      <span class="h-px w-8 bg-accent-400"></span>{kicker}
+    </p>
+    <h1 class="font-display max-w-4xl text-4xl font-bold uppercase leading-[1.05] sm:text-5xl">{title}</h1>
+    <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">{text}</p>
+  </div>
+</section>

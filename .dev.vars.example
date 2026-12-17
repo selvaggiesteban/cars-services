@@ -1,0 +1,12 @@
+# Copiar como .dev.vars para desarrollo local (nunca commitear el archivo real).
+ADMIN_PASSWORD=una-clave-local-de-al-menos-24-caracteres
+TURNSTILE_ENABLED=false
+
+# Opcional: notificaciones reales por Gmail SMTP
+GMAIL_USER=
+GMAIL_APP_PASSWORD=
+LEADS_NOTIFY_EMAIL=
+
+# Producción: cargar también las claves de Turnstile
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=

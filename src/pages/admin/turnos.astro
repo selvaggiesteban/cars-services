@@ -1,0 +1,45 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminRecordTable from '../../components/AdminRecordTable.astro';
+import Icon from '../../components/Icon.astro';
+import type { TurnoRow } from '../../lib/db';
+
+const env = Astro.locals.runtime.env;
+const estado = Astro.url.searchParams.get('estado') ?? '';
+const allowed = ['pendiente', 'confirmado', 'atendido', 'cancelado'];
+const filter = allowed.includes(estado) ? estado : '';
+const page = Math.max(1, Number(Astro.url.searchParams.get('page')) || 1);
+const limit = 25;
+const where = filter ? 'WHERE estado = ?' : '';
+const bindings = filter ? [filter, limit, (page - 1) * limit] : [limit, (page - 1) * limit];
+const { results } = await env.DB.prepare(`SELECT * FROM turnos ${where} ORDER BY fecha_preferida ASC, created_at DESC LIMIT ? OFFSET ?`).bind(...bindings).all<TurnoRow>();
+const count = await env.DB.prepare(`SELECT COUNT(*) AS total FROM turnos ${where}`).bind(...(filter ? [filter] : [])).first<{ total: number }>();
+const total = Number(count?.total ?? 0);
+const pages = Math.max(1, Math.ceil(total / limit));
+---
+
+<AdminLayout title="Turnos" active="turnos">
+  <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div><p class="text-sm text-slate-500">Gestión de taller</p><h1 class="mt-1 text-2xl font-bold text-ink-950">Solicitudes de turno</h1><p class="mt-1 text-sm text-slate-500">{total} registro{total === 1 ? '' : 's'}</p></div>
+    <a href="/api/turnos?format=csv" class="btn-dark px-4 py-2.5"><Icon name="download" class="h-4 w-4" /> Exportar CSV</a>
+  </div>
+
+  <nav class="mt-6 flex flex-wrap gap-2" aria-label="Filtrar turnos">
+    {[{ value: '', label: 'Todos' }, { value: 'pendiente', label: 'Pendientes' }, { value: 'confirmado', label: 'Confirmados' }, { value: 'atendido', label: 'Atendidos' }, { value: 'cancelado', label: 'Cancelados' }].map((item) => (
+      <a href={item.value ? `/admin/turnos?estado=${item.value}` : '/admin/turnos'} class:list={[
+        'rounded-full px-4 py-2 text-sm font-medium',
+        filter === item.value ? 'bg-ink-950 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-brand-300',
+      ]}>{item.label}</a>
+    ))}
+  </nav>
+
+  <div class="mt-6"><AdminRecordTable resource="turnos" rows={results} /></div>
+
+  {pages > 1 && (
+    <nav class="mt-7 flex items-center justify-between" aria-label="Paginación">
+      {page > 1 ? <a class="btn-dark px-4 py-2" href={`/admin/turnos?estado=${filter}&page=${page - 1}`}>← Anterior</a> : <span></span>}
+      <span class="text-sm text-slate-500">Página {page} de {pages}</span>
+      {page < pages ? <a class="btn-dark px-4 py-2" href={`/admin/turnos?estado=${filter}&page=${page + 1}`}>Siguiente →</a> : <span></span>}
+    </nav>
+  )}
+</AdminLayout>

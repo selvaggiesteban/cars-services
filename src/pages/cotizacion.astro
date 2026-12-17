@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Icon from '../components/Icon.astro';
+
+const env = Astro.locals.runtime.env;
+const turnstileEnabled = env.TURNSTILE_ENABLED === 'true';
+const turnstileSiteKey = env.TURNSTILE_SITE_KEY ?? '';
+---
+
+<BaseLayout title="Cotización de flotas" description="Solicitá una cotización para gestión y mantenimiento de flotas: planes preventivos, correctivos y predictivos a medida de tu empresa.">
+  <PageHero
+    kicker="Cotización de flotas"
+    title="Una propuesta a medida de tu operación"
+    text="No hay dos flotas iguales. Contanos cómo trabaja la tuya y te preparamos una cobertura clara, sin servicios innecesarios."
+  />
+
+  <section class="bg-slate-50 py-16 sm:py-20">
+    <div class="container-site grid items-start gap-10 lg:grid-cols-[1fr_340px]">
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <LeadForm tipo="cotizacion" turnstileEnabled={turnstileEnabled} turnstileSiteKey={turnstileSiteKey} />
+      </div>
+      <aside class="space-y-5">
+        <div class="card">
+          <h2 class="font-semibold text-ink-950">Qué incluye la evaluación</h2>
+          <ul class="mt-5 space-y-4 text-sm text-slate-600">
+            <li class="flex gap-3"><Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />Relevamiento de unidades y uso.</li>
+            <li class="flex gap-3"><Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />Alcance preventivo, correctivo y predictivo.</li>
+            <li class="flex gap-3"><Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />Logística de retiro y entrega.</li>
+            <li class="flex gap-3"><Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />Indicadores e informes de gestión.</li>
+            <li class="flex gap-3"><Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />Condiciones comerciales y garantías.</li>
+          </ul>
+        </div>
+        <div class="rounded-xl border border-brand-100 bg-brand-50 p-6">
+          <Icon name="file" class="h-7 w-7 text-brand-600" />
+          <h2 class="mt-4 font-semibold text-brand-950">Sin compromiso</h2>
+          <p class="mt-2 text-sm leading-relaxed text-brand-900/75">La solicitud no implica contratación. Primero entendemos tu necesidad; después presentamos la propuesta.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,28 @@
+# deps
+node_modules/
+
+# astro
+.astro/
+dist/
+
+# env
+.env
+.env.*
+*.dev.vars
+.dev.vars
+
+# wrangler
+.wrangler/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# tests
+coverage/
